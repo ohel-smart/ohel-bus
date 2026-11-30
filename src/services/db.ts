@@ -770,6 +770,14 @@ class DBService {
     await setDoc(doc(firestore, 'scans', scan.id), withoutBotMark(scan), { merge: true });
   }
 
+  /** Writes only the named fields of a scan. Used where a device changes one thing about a trip it may hold an
+   *  old copy of (stamping the arrival): sending the whole old copy would put back whatever the manager edited
+   *  meanwhile (driver, passengers, time). */
+  private async writeScanFields(scanId: string, fields: Partial<Scan>) {
+    await authReady;
+    await setDoc(doc(firestore, 'scans', scanId), fields, { merge: true });
+  }
+
   /**
    * writeScan for a brand-new scan, with time limits and a ScanSaveError carrying a code the
    * dispatcher can read out (see scanErrors.ts). A failed scan must never arrive later, so this
@@ -1016,7 +1024,7 @@ class DBService {
           this.notify();
         }
         this.markScanDays([updated.logicalDate]);
-        await this.writeScan(updated);
+        await this.writeScanFields(updated.id, { actualArrivalTime: updated.actualArrivalTime });
         this.markScanDays([updated.logicalDate]);
       }
     }
