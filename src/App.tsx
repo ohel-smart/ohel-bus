@@ -1009,7 +1009,8 @@ const buildHourlyBreakdownHtml = (scannedAtTimes: string[], locale: 'he' | 'en')
   if (breakdown.length === 0) {
     return `<div class="empty">${locale === 'he' ? 'אין נתוני שעות' : 'No hourly data'}</div>`;
   }
-  return breakdown.map(day => {
+  // Newest day first (e.g. 19 Kislev, then 18, then 17), as requested for the PDF reports.
+  return [...breakdown].sort((a, b) => b.dateKey.localeCompare(a.dateKey)).map(day => {
     const dayDate = new Date(`${day.dateKey}T12:00:00`);
     const greg = dayDate.toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const label = locale === 'he' ? `${getHebrewDate(dayDate)} (${greg})` : greg;
