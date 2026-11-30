@@ -174,11 +174,12 @@ type HourlySummaryNumericField = 'people770' | 'regular770' | 'big770' | 'people
 const HOURLY_SUMMARY_NUMERIC_COLS: { key: HourlySummaryNumericField; label: { he: string; en: string } }[] = [
   { key: 'people770', label: { he: 'אנשים מ-770', en: 'People from 770' } },
   { key: 'regular770', label: { he: 'רגילים מ-770', en: 'Regular from 770' } },
-  { key: 'big770', label: { he: 'גדולים מ-770', en: 'Big from 770' } },
   { key: 'peopleOhel', label: { he: 'אנשים מהאוהל', en: 'People from Ohel' } },
   { key: 'regularOhel', label: { he: 'רגילים מהאוהל', en: 'Regular from Ohel' } },
-  { key: 'bigOhel', label: { he: 'גדולים מהאוהל', en: 'Big from Ohel' } },
   { key: 'paidFromOhel', label: { he: 'שילמו מהאוהל', en: 'Paid from Ohel' } },
+  // The big-bus columns come last (the least relevant now) - in the table and in the Excel export.
+  { key: 'big770', label: { he: 'גדולים מ-770', en: 'Big from 770' } },
+  { key: 'bigOhel', label: { he: 'גדולים מהאוהל', en: 'Big from Ohel' } },
 ];
 import { NY_TZ, nyDateStr, nyLocalInput, isoToNyLocalInput, nyWallToDate, prevDay } from './services/nyTime';
 import { Html5Qrcode } from 'html5-qrcode';
@@ -4150,7 +4151,7 @@ export default function App() {
     const q = csvCell;
     const colHeaders = [
       'פרשת שבוע', 'תאריך עברי', 'יום', 'תאריך לועזי', 'שעה',
-      'אנשים מ-770', 'רגילים מ-770', 'גדולים מ-770', 'אנשים מהאוהל', 'רגילים מהאוהל', 'גדולים מהאוהל', 'שילמו מהאוהל'
+      'אנשים מ-770', 'רגילים מ-770', 'אנשים מהאוהל', 'רגילים מהאוהל', 'שילמו מהאוהל', 'גדולים מ-770', 'גדולים מהאוהל'
     ];
     // hourlySummaryRows is already filtered by the tab's own date-range
     // picker (hourlySummaryDateFrom/To), same as the central table's export.
@@ -4158,7 +4159,7 @@ export default function App() {
     [...hourlySummaryRows].reverse().forEach(r => {
       lines.push([
         q(r.parsha), q(r.hebrewDate), q(r.dayOfWeek), q(r.dateStr), q(r.time),
-        q(r.people770), q(r.regular770), q(r.big770), q(r.peopleOhel), q(r.regularOhel), q(r.bigOhel), q(r.paidFromOhel)
+        q(r.people770), q(r.regular770), q(r.peopleOhel), q(r.regularOhel), q(r.paidFromOhel), q(r.big770), q(r.bigOhel)
       ].join(','));
     });
 
