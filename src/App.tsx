@@ -3438,7 +3438,10 @@ export default function App() {
       // correct day, not leave it under the old logicalDate.
       logicalDate: dbService.getLogicalDate(newScannedAt)
     };
-    dbService.updateScan(updated);
+    dbService.updateScan(updated).catch(err => {
+      console.error('Failed to save the trip edit:', err);
+      triggerToast(lang === 'he' ? 'השינוי לא נשמר בשרת - נסה שוב' : 'The change was not saved - try again', 'danger');
+    });
     setSelectedScanForEdit(null);
     triggerToast(t('scanUpdated'), 'success');
   };
@@ -3457,7 +3460,10 @@ export default function App() {
       remainingSeats: Math.max(0, dispatcherEditScan.driverCapacity - dispatcherEditPassengers),
       paidCount: dispatcherEditScan.departureLocation === 'Ohel' ? dispatcherEditPaidCount : undefined,
     };
-    dbService.updateScan(updated);
+    dbService.updateScan(updated).catch(err => {
+      console.error('Failed to save the trip edit:', err);
+      triggerToast(lang === 'he' ? 'השינוי לא נשמר בשרת - נסה שוב' : 'The change was not saved - try again', 'danger');
+    });
     setDispatcherEditScan(null);
     triggerToast(t('scanUpdated'), 'success');
   };

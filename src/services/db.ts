@@ -1,6 +1,6 @@
 import {
   collection, doc, onSnapshot, setDoc, deleteDoc, getDocs, getDocsFromServer, getCountFromServer, query, where, runTransaction,
-  orderBy, limit, serverTimestamp, Timestamp,
+  orderBy, limit, serverTimestamp, Timestamp, deleteField,
 } from 'firebase/firestore';
 import { db as firestore, authReady } from './firebase';
 import { logicalDateOf } from './logicalDay';
@@ -767,7 +767,12 @@ class DBService {
   private async writeScan(scan: Scan) {
     await authReady;
     // Edits and end-of-trip writes never carry the bot's "waiting" mark (see botMark.ts).
-    await setDoc(doc(firestore, 'scans', scan.id), withoutBotMark(scan), { merge: true });
+    // Firestore refuses a write that holds an `undefined` value (e.g. an edit sets paidCount: undefined
+    // on a 770 trip) and the whole edit was lost: it showed on this phone only and came back after a
+    // reload. A field set to undefined now means "remove this field".
+    const data: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(withoutBotMark(scan))) data[k] = v === undefined ? deleteField() : v;
+    await setDoc(doc(firestore, 'scans', scan.id), data, { merge: true });
   }
 
   /** Writes only the named fields of a scan. Used where a device changes one thing about a trip it may hold an
